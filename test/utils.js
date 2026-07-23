@@ -36,6 +36,39 @@ describe('utils.normalizeType acceptParams method', () => {
     });
   });
 
+  it('should support double-quoted parameter values', () => {
+    const result = utils.normalizeType('text/plain; note="contains spaces; and semicolons"; charset=utf-8');
+    assert.deepEqual(result, {
+      value: 'text/plain',
+      quality: 1,
+      params: {
+        note: 'contains spaces; and semicolons',
+        charset: 'utf-8'
+      }
+    });
+  });
+
+  it('should parse a double-quoted quality as a number', () => {
+    const result = utils.normalizeType('text/plain; q="0.5"');
+    assert.deepEqual(result, {
+      value: 'text/plain',
+      quality: 0.5,
+      params: {}
+    });
+  });
+
+  it('should preserve malformed double-quoted parameter behavior', () => {
+    const result = utils.normalizeType('text/plain; note="unterminated; charset=utf-8');
+    assert.deepEqual(result, {
+      value: 'text/plain',
+      quality: 1,
+      params: {
+        note: '"unterminated',
+        charset: 'utf-8'
+      }
+    });
+  });
+
   it('should default to application/octet-stream when mime lookup fails', () => {
     const result = utils.normalizeType('unknown-extension-xyz');
     assert.deepEqual(result, {
