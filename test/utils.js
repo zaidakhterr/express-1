@@ -27,6 +27,41 @@ describe('utils.etag(body, encoding)', function(){
 })
 
 describe('utils.normalizeType acceptParams method', () => {
+  it('should parse unquoted parameter values', () => {
+    const result = utils.normalizeType('text/plain; charset=utf-8; q=0.5');
+    assert.deepEqual(result, {
+      value: 'text/plain',
+      quality: 0.5,
+      params: { charset: 'utf-8' }
+    });
+  });
+
+  it('should parse double-quoted parameter values containing semicolons and spaces', () => {
+    const result = utils.normalizeType('text/plain; note="one; two words"; charset=utf-8');
+    assert.deepEqual(result, {
+      value: 'text/plain',
+      quality: 1,
+      params: {
+        note: 'one; two words',
+        charset: 'utf-8'
+      }
+    });
+  });
+
+  it('should preserve spaces inside double-quoted parameter values', () => {
+    const result = utils.normalizeType('text/plain; note="  two words  "');
+    assert.strictEqual(result.params.note, '  two words  ');
+  });
+
+  it('should parse a double-quoted q value as numeric quality', () => {
+    const result = utils.normalizeType('text/plain; q="0.75"');
+    assert.deepEqual(result, {
+      value: 'text/plain',
+      quality: 0.75,
+      params: {}
+    });
+  });
+
   it('should handle a type with a malformed parameter and break the loop in acceptParams', () => {
     const result = utils.normalizeType('text/plain;invalid');
     assert.deepEqual(result,{
