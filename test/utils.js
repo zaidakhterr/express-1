@@ -36,6 +36,29 @@ describe('utils.normalizeType acceptParams method', () => {
     });
   });
 
+  it('should normalize parameter names to lowercase without changing values', () => {
+    const result = utils.normalizeType('text/plain;Charset=UTF-8;PROFILE=MixedCase');
+    assert.deepEqual(result, {
+      value: 'text/plain',
+      quality: 1,
+      params: {
+        charset: 'UTF-8',
+        profile: 'MixedCase'
+      }
+    });
+  });
+
+  it('should recognize quality and replace duplicate parameters case-insensitively', () => {
+    const result = utils.normalizeType('text/plain;Q=0.5;LEVEL=one;q=0.8;level=Two');
+    assert.deepEqual(result, {
+      value: 'text/plain',
+      quality: 0.8,
+      params: {
+        level: 'Two'
+      }
+    });
+  });
+
   it('should default to application/octet-stream when mime lookup fails', () => {
     const result = utils.normalizeType('unknown-extension-xyz');
     assert.deepEqual(result, {
